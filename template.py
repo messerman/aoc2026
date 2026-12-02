@@ -50,7 +50,7 @@ def main():
                 logger.info(result)
             if PAUSE:
                 text = input('continue? ')
-                if text:
+                if text and text not in ['y', 'Y', 'yes', 'Yes', 'YES']:
                     break
         if PAUSE and text:
             break
