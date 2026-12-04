@@ -1,7 +1,13 @@
+from collections.abc import Iterator
+
 class Position:
     def __init__(self, x: int, y: int):
         self.x = x
         self.y = y
+
+    @classmethod
+    def from_tuple(cls, pos: tuple[int, int]) -> 'Position':
+        return cls(pos[0], pos[1])
 
     def __str__(self):
         return str((self.x, self.y))
@@ -18,7 +24,7 @@ class Position:
         return Position(self.x + other.x, self.y + other.y)
 
     def __sub__(self, other: 'Position') -> 'Position':
-        return Position(self.x - other.x, self.y - other.y)
+        return self.distance_to(other)
 
     def __mul__(self, other: int) -> 'Position':
         return Position(other * self.x, other * self.y)
@@ -34,6 +40,9 @@ class Position:
 
     def __hash__(self) -> int:
         return hash(self.to_tuple())
+
+    def __iter__(self) -> Iterator[int]:
+        return iter(self.to_tuple())
 
     def to_tuple(self) -> tuple[int, int]:
         return (self.x, self.y)
@@ -97,3 +106,13 @@ class Position:
 
     def distance_to(self, other: 'Position') -> 'Position':
         return Position(other.x - self.x, other.y - self.y)
+
+    def int_distance_to(self, other: 'Position') -> int:
+        delta = self.distance_to(other)
+        return abs(delta.x) + abs(delta.y)
+
+    def direct_distance_to(self, other: 'Position') -> int:
+        delta = self.distance_to(other)
+        x = abs(delta.x)
+        y = abs(delta.y)
+        return max(x,y)

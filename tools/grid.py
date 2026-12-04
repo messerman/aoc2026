@@ -1,7 +1,8 @@
 import itertools
-from collections import deque
-from typing import Any, Optional, Type
+from collections import defaultdict, deque
+from typing import Optional, Type
 
+from .logger import DebugLogger as logger
 from .position import Position
 
 class GridCell(Position):
@@ -11,13 +12,17 @@ class GridCell(Position):
         self.counter = 0
         self.path = ''
 
+    @classmethod
+    def from_position(cls, pos: Position, value: str) -> 'GridCell':
+        return cls(pos.x, pos.y, value)
+
     def __repr__(self):
         return f'({self.x},{self.y}):{self.value}'
 
     def __str__(self):
         return self.value
 
-    def pos(self):
+    def pos(self) -> tuple[int, int]:
         return self.to_tuple()
 
 class Grid:
@@ -29,16 +34,17 @@ class Grid:
         self.cell_type = cell_type
 
     @classmethod
-    def from_lists(cls, gridcells:list[list[GridCell]], width=-1, height=-1, default='.') -> 'Grid':
+    def from_lists(cls, gridcells:list[list[GridCell]], width=-1, height=-1, default='.', ignore_defaults=False) -> 'Grid':
         if width == -1:
-            width = max(map(lambda cell: cell.x, itertools.chain.from_iterable(gridcells)))
+            width = max(map(lambda cell: cell.x, itertools.chain.from_iterable(gridcells))) + 1
         if height == -1:
-            height = max(map(lambda cell: cell.y, itertools.chain.from_iterable(gridcells)))
+            height = max(map(lambda cell: cell.y, itertools.chain.from_iterable(gridcells))) + 1
 
         grid = cls(width, height, default)
         for l in gridcells:
             for cell in l:
-                grid.set_cell(cell.x, cell.y, cell.value)
+                if not ignore_defaults or cell.value != default:
+                    grid.set_cell(cell.x, cell.y, cell.value)
 
         return grid
 
@@ -54,17 +60,20 @@ class Grid:
     def __hash__(self) -> int:
         return hash(str(self))
 
-    def at(self, pos: tuple[int, int]) -> GridCell:
+    def at(self, pos: tuple[int, ...]) -> GridCell:
+        assert len(pos) == 2
         if self.in_bounds(pos) and pos not in self.cells:
             self.set_cell(pos[0], pos[1], self.default)
         return self.cells[pos]
 
-    def value_at(self, pos: tuple[int, int]) -> str:
-        if self.in_bounds(pos) and pos not in self.cells:
+    def value_at(self, pos: tuple[int, ...]) -> str:
+        assert len(pos) == 2
+        assert(self.in_bounds(pos))
+        if pos not in self.cells:
             return self.default
         return self.cells[pos].value
 
-    def __getitem__(self, index: tuple[int, int]) -> GridCell:
+    def __getitem__(self, index: tuple[int, ...]) -> GridCell:
         return self.at(index)
 
     def set_cell(self, x: int, y: int, value: str) -> bool:
@@ -229,7 +238,6 @@ class Grid:
         to_fill: set[GridCell] = set([start])
         filled: set[GridCell] = set()
         while len(to_fill) > 0:
-            print(len(to_fill))
             cell = to_fill.pop()
             to_fill = to_fill.union(self._fill(cell, filled, fill_value, wall_values)).difference(filled)
 
@@ -287,3 +295,42 @@ class Grid:
             self.at((x, y)).value = fill_value
 
         return x_left, x_right
+
+    def find_squares(self) -> int:
+        total = 0
+        for y in range(self.height): 
+            for x in range(self.width):
+                if self.value_at((x,y)) != self.default:
+                    total += self.find_squares_from(Position(x,y))
+        return total
+
+    def find_squares_from(self, pos: Position) -> int:
+        deltas: list[int] = []
+        for x in range(pos.x+1, self.width):
+            if self.value_at((x,pos.y)) != self.default:
+                deltas.append(x - pos.x)
+
+        total = 0
+        for delta in deltas:
+            ul = pos
+            ur = (pos.x+delta, pos.y)
+            bl = (pos.x, pos.y+delta)
+            br = (pos.x+delta, pos.y+delta)
+            logger.debug(ul, ur, bl, br)
+            try:
+                total += 1 if self.value_at(bl) != self.default and self.value_at(br) != self.default else 0
+            except AssertionError:
+                pass
+
+        return total
+
+    def find_same_from_position(self, cell: GridCell) -> dict[int, list[tuple[int, int]]]:
+        value = cell.value
+        result: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        possibilities = self.find(value)
+        for other in possibilities:
+            dist = cell.int_distance_to(other)
+            result[dist].append(other.to_tuple())
+            
+        return result
+
