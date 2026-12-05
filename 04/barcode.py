@@ -36,7 +36,9 @@ class Barcode:
                 idx += 1
                 if current == c or current == self.unknown:
                     continue
-                logger.info(f'Not Valid: expected "{self.highlighted()}" but {self.highlight_other(code)} => {self.highlight_other(outcome)}')
+                logger.info(f'Not Valid - {self.highlight_other(code)}')
+                logger.info(f'expected: {self.highlighted()}')
+                logger.info(f'received: {self.highlight_other(outcome)}')
                 return False
         logger.info(f'Success: {self.highlighted()} + {self.highlight_other(code)} => {self.highlight_other(outcome)}')
         return True

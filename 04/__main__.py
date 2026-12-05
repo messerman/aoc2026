@@ -11,7 +11,7 @@ SOLUTION = 1
 
 TIMING = False
 PARTS = [2] if TIMING else [1, 2]
-FILES = ['input.txt'] if TIMING else ['sample.txt', 'input.txt']
+FILES = ['input.txt'] if TIMING else ['sample.txt', 'sample2.txt', 'input.txt']
 PAUSE = not TIMING
 
 def parse(my_input: list[str]) -> list[str]:
