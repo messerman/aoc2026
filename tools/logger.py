@@ -8,7 +8,7 @@ class DebugLevel(Enum):
     WARN = 3
     ERROR = 4
 
-DEBUG_LEVEL = DebugLevel[os.environ['DEBUG_LEVEL'].upper()] if 'DEBUG_LEVEL' in os.environ else DebugLevel.INFO
+DEBUG_LEVEL = DebugLevel[os.environ['DEBUG_LEVEL'].upper()] if 'DEBUG_LEVEL' in os.environ else DebugLevel.DEBUG if 'DEBUG' in os.environ else DebugLevel.INFO
 
 class DebugLogger:
     @classmethod

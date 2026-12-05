@@ -2,6 +2,8 @@
 import cProfile
 import os
 
+from barcode import Barcode
+
 from tools.logger import DebugLogger as logger
 
 PATH = os.path.dirname(os.path.realpath(__file__))
@@ -13,11 +15,11 @@ FILES = ['input.txt'] if TIMING else ['sample.txt', 'input.txt']
 PAUSE = not TIMING
 
 def parse(my_input: list[str]) -> list[str]:
-    result: list[str] = [] # TODO - more accurate type, also for return type, above
+    result: list[str] = []
     for line in my_input:
         logger.trace(line)
         try:
-            result.append(line) # TODO - processing
+            result.append(line)
         except BaseException as e:
             logger.error(line)
             raise e
@@ -28,13 +30,24 @@ def solution1(my_input: list[str]) -> int:
     global SOLUTION
     SOLUTION = 1
     data = parse(my_input)
-    return -1 # TODO
+    total = 0
+    for line in data:
+        b = Barcode(line.strip())
+        code = b.find_shortest_code()
+        if b.is_valid(code):
+            total += len(code)
+        else:
+            break
+    return total
 
 def solution2(my_input: list[str]) -> int:
     global SOLUTION
     SOLUTION = 2
     data = parse(my_input)
-    return -1 # TODO
+    b = Barcode(''.join(data))
+    code = b.find_shortest_code()
+    b.is_valid(code)
+    return len(code)
 
 result: int
 def main():
