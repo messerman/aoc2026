@@ -15,7 +15,7 @@ PARTS = [2] if TIMING else [1, 2]
 FILES = ['input.txt'] if TIMING else ['sample.txt', 'input.txt']
 PAUSE = not TIMING
 
-def DFS(microwave: Microwave, depth: int) -> list[int]:
+def BFS(microwave: Microwave, depth: int) -> list[int]:
     logger.trace(microwave, depth)
     untried: set[int] = { 0 }
     tried: set[int] = set()
@@ -56,7 +56,7 @@ def solution1(my_input: list[str]) -> int:
     global SOLUTION
     SOLUTION = 1
     microwave = parse(my_input)
-    results = DFS(microwave, 3)
+    results = BFS(microwave, 3)
     logger.info(len(results), results)
     return sum(results)
 
@@ -64,7 +64,7 @@ def solution2(my_input: list[str]) -> int:
     global SOLUTION
     SOLUTION = 2
     microwave = parse(my_input)
-    results = DFS(microwave, sys.maxsize)
+    results = BFS(microwave, sys.maxsize)
     logger.info(len(results), results)
     return sum(results)
 

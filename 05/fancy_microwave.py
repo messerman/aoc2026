@@ -1,7 +1,5 @@
 from collections.abc import Callable
-from functools import cache
 
-# from tools.colors import Color, highlight
 from tools.logger import DebugLogger as logger
 
 class Button:
@@ -35,9 +33,12 @@ class Microwave:
     def __init__(self, buttons: list[Button], value=0):
         self.buttons: dict[str, Button] = { b.label: b for b in buttons }
         self.value: int = value
+
+    def __hash__(self) -> int:
+        return self.value
     
-    # @cache
     def press(self, button: Button) -> int:
+        print(self.value, button.label)
         self.value = self.buttons[button.label].press(self.value)
         return self.value
 
