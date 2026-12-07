@@ -4,13 +4,13 @@ import os
 from math import sqrt
 
 from tools.graph import Graph, Node
-from tools.grid import Grid
+from tools.grid import Grid, GridCell
 from tools.logger import DebugLogger as logger
 
 PATH = os.path.dirname(os.path.realpath(__file__))
-SOLUTION = 1
+SOLUTION = 2
 
-TIMING = False
+TIMING = True #False
 PARTS = [2] if TIMING else [1, 2]
 FILES = ['input.txt'] if TIMING else ['sample.txt', 'sample0.txt', 'input.txt']
 PAUSE = not TIMING
@@ -98,6 +98,24 @@ class GridGraph(Graph):
                 g.set_cell(x, y, str(cell.value))
                 placed.add(cell)
                 
+        if SOLUTION == 2:
+            one = g.find('1')[0]
+            one_d = GridCell(47,30,'1')
+            delta_one = one.distance_to(one_d)
+            logger.debug(one.pos(), one_d.pos(), delta_one)
+            two = g.find('2')[0]
+            two_d = GridCell(29,59,'2')
+            delta_two = two.distance_to(two_d)
+            logger.debug(two.pos(), two_d.pos(), delta_two)
+            three = g.find('3')[0]
+            three_d = GridCell(56,35,'3')
+            delta_three = three.distance_to(three_d)
+            logger.debug(three.pos(), three_d.pos(), delta_three)
+            year = g.find('2026')[0]
+            if delta_one == delta_two == delta_three:
+                logger.info(year, year + delta_one)
+            else:
+                logger.info('NO:', year.pos())
         return g
         
     def _find_path_between_corners(self, c1: Node, c2: Node) -> tuple[Node, ...]:
@@ -137,34 +155,6 @@ class GridGraph(Graph):
         assert(len(insides) % 2 != 0) # no center if not odd
         return insides
 
-    def find_center(self) -> Node:
-        corners = list(self.corners())
-        insides = list(self.insides())
-
-        for node in insides:
-            logger.debug(f'== {node} ==')
-            c0 = corners[0]
-            d0 = len(self.find_path(node, c0))
-            logger.debug(f'  d0 == {d0}')
-            same = True
-            for c in corners[1:]:
-                d = len(self.find_path(node, c))
-                logger.debug(f'  d  == {d}')
-                if d != d0:
-                    same = False
-                    break
-                logger.debug(f'  d0 ({d0}) == d({d})')
-
-            if same:
-                logger.debug(f'FOUND === {node}')
-                return node
-            else:
-                logger.debug(f'==')
-
-            
-
-        assert(False)
-
 def parse(my_input: list[str]) -> GridGraph:
     result: Graph = GridGraph()
     for line in my_input:
@@ -194,7 +184,8 @@ def solution1(my_input: list[str]) -> int:
 def solution2(my_input: list[str]) -> int:
     global SOLUTION
     SOLUTION = 2
-    data = parse(my_input)
+    graph = parse(my_input)
+    grid = graph.to_grid()
     return -1 # TODO
 
 result: int
