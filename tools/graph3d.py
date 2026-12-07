@@ -11,17 +11,34 @@ class Connection:
     def __post_init__(self):
         object.__setattr__(self, 'weight', self.node1.distance_to(self.node2))
 
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, Connection) and ((self.node1 == other.node1 and self.node2 == other.node2) or self.node1 == other.node2 and self.node2 == other.node1)
+    def __contains__(self, node: Node3D) -> bool:
+        return self.node1 == node or self.node2 == node
+
+# def _test_Connection() -> None:
+#     n0 = Node3D.ORIGIN
+#     n1 = Node3D(1, 1, 1)
+#     n2 = Node3D(2, 2, 2)
+#     n3 = Node3D(3, 4, 5)
+# 
+#     c1 = Connection(n0, n1)
+#     print(f'c1: {c1}')
+# 
+#     c2 = Connection(n0, n1)
+#     print(f'c2: {c2}')
+#     print(f'c1 == c2: {c1 == c2}')
+# 
+#     c3 = Connection(n2, n3)
+#     print(c3)
+#     print(f'c1 == c3: {c1 == c3}')
+# 
+# _test_Connection()
 
 class Graph3D:
     def __init__(self, nodes: list[Node3D] = list(), connections: list[Connection] = list()):
-        if not nodes:
-            nodes = []
-        if not connections:
-            connections = []
-        self.nodes = nodes
-        self.networks: list[set[Node3D]] = [set([node]) for node in self.nodes]
+        self.nodes: list[Node3D] = list()
+        self.networks: list[set[Node3D]] = list()
+        for node in nodes:
+            self.add_node(node)
         self.connections: list[Connection] = []
         for connection in connections:
             self.connect(connection.node1, connection.node2)
@@ -50,3 +67,6 @@ class Graph3D:
         for network in networks_to_remove:
             self.networks.remove(network)
         self.networks.append(my_network)
+
+    def __contains__(self, item: Node3D) -> bool:
+        return item in self.nodes

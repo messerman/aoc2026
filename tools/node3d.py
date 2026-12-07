@@ -19,6 +19,9 @@ class Node3D:
         value = f':{self.value}' if self.value else ''
         return f'({self.x}, {self.y}, {self.z}){value}'
 
+    def __hash__(self) -> int:
+        return hash((self.x, self.y, self.z, self.value))
+
     def distance_to(self, other: Optional['Node3D'] = None) -> float:
         if not other and (self.x == 0 and self.y == 0 and self.z == 0):
             return 0
