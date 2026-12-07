@@ -67,7 +67,15 @@ class Graph(Collection):
             self._paths[key] = path + [node2]
         elif len(path) + 1 < len(self._paths[key]):
             self._paths[key] = path + [node2]
+        else:
+            return self._paths[key]
 
+        if False:
+            for neighbor in self[node1]:
+                self._add_path(neighbor, [neighbor] + path, node2)
+            for neighbor in self[node2]:
+                self._add_path(neighbor, [neighbor] + list(reversed(path)), node1)
+            
         return self._paths[key]
 
     def find_path(self, node1: Node, node2: Node) -> list[Node]:

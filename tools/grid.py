@@ -26,12 +26,13 @@ class GridCell(Position):
         return self.to_tuple()
 
 class Grid:
-    def __init__(self, width: int, height: int, default='.', cell_type: Type[GridCell] = GridCell):
+    def __init__(self, width: int, height: int, default='.', cell_type: Type[GridCell] = GridCell, cell_width = 1):
         self.cells: dict[tuple[int, int], GridCell] = {}
         self.width = width
         self.height = height
         self.default = default
         self.cell_type = cell_type
+        self.cell_width = cell_width
 
     @classmethod
     def from_lists(cls, gridcells:list[list[GridCell]], width=-1, height=-1, default='.', ignore_defaults=False) -> 'Grid':
@@ -53,7 +54,7 @@ class Grid:
         for y in range(self.height):
             row = ''
             for x in range(self.width):
-                row += self.at((x, y)).value
+                row += f'{self.at((x, y)).value:^{self.cell_width}}'
             output.append(row)
         return'\n'.join(output)
 
@@ -77,7 +78,9 @@ class Grid:
         return self.at(index)
 
     def set_cell(self, x: int, y: int, value: str) -> bool:
+        logger.trace(f'Grid.set_cell({x}, {y}, {value})')
         if not self.in_bounds((x, y)):
+            logger.warn(f'({x}, {y}) not in bounds')
             return False
         self.cells[(x, y)] = self.cell_type(x, y, value)
         return True
