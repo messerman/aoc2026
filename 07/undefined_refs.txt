@@ -1,0 +1,29 @@
+CTJ
+   157: MHKD is between FT and CTJ
+   368: THWS is +136,+178 from CTJ
+   484: GFTJFV is +265,-334 from CTJ
+
+KWJVPT
+    46: QFWMJ is between KWJVPT and BFQFW
+   481: PCRHTK is -49,+4 from KWJVPT
+   590: KT is between BFQFW and KWJVPT
+
+VGDGVC
+   409: RG is between VGDGVC and PDGDM
+   468: RRWMJ is between VGDGVC and QWQ
+   603: VBBJTG is between VGDGVC and QWQ
+
+D
+   161: GDKSGJ is between QJWK and D
+   233: GDKSGJ is between X and D
+
+H
+   143: KJ is between DN and H
+   600: VGV is +37,-22 from H
+
+J
+   215: HM is -26,+246 from J
+   519: FGWFD is -26,+246 from J
+
+X
+   233: GDKSGJ is between X and D

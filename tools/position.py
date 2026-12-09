@@ -32,6 +32,9 @@ class Position:
     def __rmul__(self, other: int) -> 'Position':
         return self * other
 
+    def __floordiv__(self, other: int) -> 'Position':
+        return Position(self.x // other, self.y // other)
+
     def __lt__(self, other: 'Position') -> bool:
         origin = Position(0, 0)
         a = self - origin
@@ -116,3 +119,6 @@ class Position:
         x = abs(delta.x)
         y = abs(delta.y)
         return max(x,y)
+
+    def midpoint(self, other: 'Position') -> 'Position':
+        return (self + other) // 2
