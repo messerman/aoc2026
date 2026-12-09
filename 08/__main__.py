@@ -12,29 +12,60 @@ PARTS = [2] if TIMING else [1, 2]
 FILES = ['input.txt'] if TIMING else ['sample.txt', 'input.txt']
 PAUSE = not TIMING
 
-def parse(my_input: list[str]) -> list[str]:
-    result: list[str] = [] # TODO - more accurate type, also for return type, above
-    for line in my_input:
-        logger.trace(line)
-        try:
-            result.append(line) # TODO - processing
-        except BaseException as e:
-            logger.error(line)
-            raise e
-    logger.trace(result)
-    return result
 
-def solution1(my_input: list[str]) -> int:
+class AntiCryptographicPassword:
+    def __init__(self, seed: str, start: int, length: int) -> None:
+        self.seed = seed
+        self.start = start
+        self.length = length
+
+    def __repr__(self) -> str:
+        return f'AntiCryptographicPassword{str(self)}'
+
+    def __str__(self) -> str:
+        return f'({self.seed}, {self.start}, {self.length})'
+
+    def generate(self) -> str:
+        logger.trace(self)
+        min_size = self.start + self.length
+        password = self.seed
+        step = 1
+        while len(password) < min_size and step < 10000:
+            logger.info('.', end='', flush=True)
+            logger.debug(f'Step {step}:')
+            logger.debug(password)
+            password += ''.join(reversed(password[step-1:2*step-1]))
+            step += 1
+        logger.info('.')
+        logger.debug('Final:')
+        logger.debug(password)
+        return password[self.start-1:min_size-1]
+
+def parse(my_input: list[str]) -> AntiCryptographicPassword:
+    try:
+        seed = my_input[0].split(' ', maxsplit=1)[1]
+        start = int(my_input[1].split(' ', maxsplit=2)[2])
+        length = int(my_input[2].split(' ', maxsplit=2)[2])
+
+        password = AntiCryptographicPassword(seed, start, length)
+        logger.trace(password)
+        return password
+    except BaseException as e:
+        logger.error(my_input)
+        raise e
+
+def solution1(my_input: list[str]) -> str:
     global SOLUTION
     SOLUTION = 1
-    data = parse(my_input)
-    return -1 # TODO
+    password = parse(my_input)
+    return password.generate()
 
-def solution2(my_input: list[str]) -> int:
+def solution2(my_input: list[str]) -> str:
     global SOLUTION
     SOLUTION = 2
-    data = parse(my_input)
-    return -1 # TODO
+    password = parse(my_input)
+    password.start += 100000000000000
+    return password.generate()
 
 result: int
 def main():
