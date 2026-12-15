@@ -1,7 +1,9 @@
 import itertools
 from collections import defaultdict, deque
+from math import inf
 from typing import Optional, Type
 
+from .heap import Heap
 from .logger import DebugLogger as logger
 from .position import Position
 
@@ -337,3 +339,31 @@ class Grid:
             
         return result
 
+    def astar(self, start: Position, goal: Position, obstacles: set[str] = set('#')) -> Optional[list[GridCell]]:
+        heap = Heap[tuple[int, int, Position]]()
+        heap.push((start.int_distance_to(goal), 0, start))
+        g: dict[Position, int] = {start: 0}
+        came_from: dict[Position, Position] = {}
+
+        while heap:
+            _, cost, cur = heap.pop()
+            if cost > g[cur]:
+                continue # stale entry
+
+            if cur == goal:
+                # reconstruct path
+                path = [cur]
+                while cur in came_from:
+                    cur = came_from[cur]
+                    path.append(cur)
+                return [self[tuple(p)] for p in reversed(path)]
+            
+            for nxt in self.neighbors_of(self[tuple(cur)]):
+                if self.at(tuple(nxt)).value in obstacles:
+                    continue
+                new_cost = cost + 1
+                if new_cost < g.get(nxt, inf):
+                    g[nxt] = new_cost
+                    came_from[nxt] = cur
+                    heap.push((new_cost + 1, new_cost, nxt))
+        return None # no path

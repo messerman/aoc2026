@@ -1,6 +1,6 @@
-from collections.abc import Iterator
+from collections.abc import Hashable, Iterator
 
-class Position:
+class Position(Hashable):
     def __init__(self, x: int, y: int):
         self.x = x
         self.y = y
@@ -113,12 +113,3 @@ class Position:
     def int_distance_to(self, other: 'Position') -> int:
         delta = self.distance_to(other)
         return abs(delta.x) + abs(delta.y)
-
-    def direct_distance_to(self, other: 'Position') -> int:
-        delta = self.distance_to(other)
-        x = abs(delta.x)
-        y = abs(delta.y)
-        return max(x,y)
-
-    def midpoint(self, other: 'Position') -> 'Position':
-        return (self + other) // 2
