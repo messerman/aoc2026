@@ -36,22 +36,18 @@ def fill_traces(grid: Grid) -> None:
             north = pos.north()
             nblocked = is_blocked(grid, north, blocks['north'])
             nmust = grid.at(north).value in musts['north']
-            nopen = grid.at(north) == '.'
             
             south = pos.south()
             sblocked = is_blocked(grid, south, blocks['south'])
             smust = grid.at(south).value in musts['south']
-            sopen = grid.at(south) == '.'
 
             east = pos.east()
             eblocked = is_blocked(grid, east, blocks['east'])
             emust = grid.at(east).value in musts['east']
-            eopen = grid.at(east) == '.'
 
             west = pos.west()
             wblocked = is_blocked(grid, west, blocks['west'])
             wmust = grid.at(west).value in musts['west']
-            wopen = grid.at(west) == '.'
 
             possible = set(['F', '7', 'L', 'J', '-', '|'])
 
@@ -77,25 +73,6 @@ def fill_traces(grid: Grid) -> None:
             if len(possible) == 1:
                 grid.set_cell(pos.x, pos.y, possible.pop())
                 changes = True
-
-#             if eopen and sopen and ((nblocked and wblocked) or (emust and smust) or (wblocked and emust) or (nblocked and smust)):
-#                 grid.set_cell(pos.x, pos.y, 'F')
-#                 changes = True
-#             elif wopen and sopen and ((nblocked and eblocked) or (wmust and smust) or (eblocked and wmust) or (nblocked and smust)):
-#                 grid.set_cell(pos.x, pos.y, '7')
-#                 changes = True
-#             elif sblocked and wblocked:
-#                 grid.set_cell(pos.x, pos.y, 'L')
-#                 changes = True
-#             elif sblocked and eblocked:
-#                 grid.set_cell(pos.x, pos.y, 'J')
-#                 changes = True
-#             elif grid.at(west).value in musts['west'] and grid.at(east).value in musts['east']:
-#                 grid.set_cell(pos.x, pos.y, '-')
-#                 changes = True
-#             elif grid.at(north).value in musts['north'] and grid.at(south).value in musts['south']:
-#                 grid.set_cell(pos.x, pos.y, '|')
-#                 changes = True
             else:
                 unset.add(pos)
         blanks = unset
