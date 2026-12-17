@@ -51,6 +51,18 @@ class Grid:
 
         return grid
 
+    @classmethod
+    def from_lines(cls, lines: list[str], default='.', ignore_defaults=False) -> 'Grid':
+        height = len(lines)
+        width = len(lines[0])
+        grid = cls(width, height, default)
+        for y,line in enumerate(lines):
+            for x,val in enumerate(line):
+                if ignore_defaults and val == default:
+                    continue
+                grid.set_cell(x, y, val)
+        return grid
+                
     def __str__(self) -> str:
         output: list[str] = ['']
         for y in range(self.height):
@@ -66,7 +78,9 @@ class Grid:
     def at(self, pos: tuple[int, ...]) -> GridCell:
         assert len(pos) == 2
         if self.in_bounds(pos) and pos not in self.cells:
-            self.set_cell(pos[0], pos[1], self.default)
+            return GridCell(pos[0], pos[1], self.default)
+        elif not self.in_bounds(pos):
+            return GridCell(pos[0], pos[1], '')
         return self.cells[pos]
 
     def value_at(self, pos: tuple[int, ...]) -> str:
@@ -367,3 +381,14 @@ class Grid:
                     came_from[nxt] = cur
                     heap.push((new_cost + 1, new_cost, nxt))
         return None # no path
+
+    def find_missing_cells(self) -> set[Position]:
+        current: set[Position] = set([Position(cell[0], cell[1]) for cell in self.cells])
+        all_positions: set[Position] = set()
+        for x in range(self.width):
+            for y in range(self.height):
+                if (x,y) in self.cells:
+                    continue
+                all_positions.add(Position(x,y))
+        return all_positions.difference(current)
+
